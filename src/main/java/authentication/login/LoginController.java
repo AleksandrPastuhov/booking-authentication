@@ -1,31 +1,36 @@
 package authentication.login;
 
-import authentication.domain.Mapper;
-import authentication.domain.User;
+import authentication.security.UserDetailsService;
+import authentication.utils.JwtAccessTokenUtils;
+import io.jsonwebtoken.JwtException;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/login")
 public class LoginController {
 
-    private final LoginService loginService;
-    private final Mapper mapper;
-
-    public LoginController(LoginService loginService, Mapper mapper) {
-        this.loginService = loginService;
-        this.mapper = mapper;
-    }
+    private final UserDetailsService userDetailsService;
+    private final JwtAccessTokenUtils jwtAccessTokenUtils;
+    private final AuthenticationManager authenticationManager;
 
     @PostMapping
     public ResponseEntity<LoginResponseDto> login(
             @RequestBody @Valid LoginRequestDto loginRequestDto
-    ) {
-        User user = loginService.login(loginRequestDto.login(), loginRequestDto.password());
-        return ResponseEntity.ok(mapper.userToLoginResponseDto(user));
+    ) throws BadCredentialsException {
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(loginRequestDto.login(), loginRequestDto.password()));
+        UserDetails userDetails = userDetailsService.loadUserByUsername(loginRequestDto.login());
+        String token = jwtAccessTokenUtils.generateToken(userDetails);
+        return ResponseEntity.ok(new LoginResponseDto(token));
     }
 }

@@ -2,62 +2,54 @@ package authentication.domain;
 
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import lombok.Setter;
+
+import java.util.Collection;
+import java.util.UUID;
 
 @Entity
-@Table(
-        name="users",
-        uniqueConstraints = @UniqueConstraint(name = "unique_users_login", columnNames = "user_login")
-)
+@Table(name="users")
 public class User {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name="user_login")
+    @Column(name="login", unique = true)
+    @Setter
+    @Getter
     private String login;
 
-    @Column(name="user_password")
+    @Column(name="password")
+    @Setter
+    @Getter
     private String password;
 
-    @Column(name="user_role")
-    @Enumerated(EnumType.STRING)
-    private UserRole userRole;
+    @Column(name="username", unique = true)
+    @Getter
+    private UUID username;
 
-    public User(String login, String password, UserRole userRole) {
-        this.login = login;
-        this.password = password;
-        this.userRole = userRole;
-    }
+    @ManyToMany
+    @JoinTable (
+            name = "users_roles",
+            joinColumns = @JoinColumn(name = "user_id"),
+            inverseJoinColumns = @JoinColumn(name = "role_id")
+    )
+    @Setter
+    @Getter
+    private Collection<Role> roles;
+
+    public User() {}
 
     public User(String login, String password) {
         this.login = login;
         this.password = password;
     }
 
-    public User() {}
-
-    public String getLogin() {
-        return login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
-    public UserRole getUserRole() {
-        return userRole;
-    }
-
-    public void setUserRole(UserRole userRole) {
-        this.userRole = userRole;
+    @PrePersist
+    private void setUsername() {
+        if(username == null)
+            username = UUID.randomUUID();
     }
 }
