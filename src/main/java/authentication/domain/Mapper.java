@@ -16,7 +16,7 @@ public class Mapper {
         return new RegistrationResponseDto(user);
     }
 
-    public LoginResponseDto userToLoginResponseDto(User user) {
-        return new LoginResponseDto(user.getLogin());
-    }
+//    public LoginResponseDto userToLoginResponseDto(User user) {
+//        return new LoginResponseDto(user.getLogin());
+//    }
 }
